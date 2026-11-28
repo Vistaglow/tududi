@@ -11,6 +11,8 @@ import { getCsrfToken } from '../../utils/csrfService';
 import { isQueuedOfflineResponse } from '../../utils/authUtils';
 import { appendFocusParams, focusKey, useFocus } from '../../utils/focus';
 import { fetchTaskOrder, saveTaskOrder } from '../../utils/tasksService';
+import { onCaptureSaved, openCapture } from '../../utils/captureUi';
+import NewItemButton from '../Shared/NewItemButton';
 
 const KANBAN_ORDER_SCOPE = { scope: 'kanban' } as const;
 
@@ -167,6 +169,8 @@ const KanbanBoard: React.FC = () => {
     const [order, setOrder] = useState<string[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    // Bumped when the capture box saves, so a new task shows on the board.
+    const [reloadKey, setReloadKey] = useState(0);
 
     const [draggingTaskId, setDraggingTaskId] = useState<number | null>(null);
     const [dragOverCol, setDragOverCol] = useState<ColKey | null>(null);
@@ -180,12 +184,21 @@ const KanbanBoard: React.FC = () => {
     const [settingsOpen, setSettingsOpen] = useState(false);
     const settingsRef = useRef<HTMLDivElement>(null);
 
-    // Refetches whenever the Focus changes; a response for an older Focus
-    // that arrives late is ignored.
+    useEffect(
+        () =>
+            onCaptureSaved(() => {
+                setReloadKey((key) => key + 1);
+            }),
+        []
+    );
+
+    // Refetches whenever the Focus changes or a task is captured; a response
+    // for an older request that arrives late is ignored.
     useEffect(() => {
         let cancelled = false;
         const fetchTasks = async () => {
-            setLoading(true);
+            // A reload after a capture keeps the board on screen.
+            if (reloadKey === 0) setLoading(true);
             setError(null);
             try {
                 const params = new URLSearchParams({
@@ -216,8 +229,7 @@ const KanbanBoard: React.FC = () => {
             cancelled = true;
         };
         // focusId is the stable form of focus.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [focusId]);
+    }, [focusId, reloadKey]);
 
     useEffect(() => {
         if (!settingsOpen) return;
@@ -415,42 +427,49 @@ const KanbanBoard: React.FC = () => {
                     {t('sidebar.kanban', 'Kanban Board')}
                 </h2>
 
-                <div className="relative" ref={settingsRef}>
-                    <button
-                        onClick={() => setSettingsOpen((o) => !o)}
-                        className="p-1.5 rounded-lg text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-                        title={t('tasks.kanban.customizeColumns', 'Customize columns')}
-                    >
-                        <Cog6ToothIcon className="w-5 h-5" />
-                    </button>
+                <div className="flex items-center gap-2 sm:gap-4">
+                    <NewItemButton
+                        label={t('tasks.newTask', 'New task')}
+                        onClick={() => openCapture('task')}
+                        testId="kanban-new-task-button"
+                    />
+                    <div className="relative" ref={settingsRef}>
+                        <button
+                            onClick={() => setSettingsOpen((o) => !o)}
+                            className="p-1.5 rounded-lg text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                            title={t('tasks.kanban.customizeColumns', 'Customize columns')}
+                        >
+                            <Cog6ToothIcon className="w-5 h-5" />
+                        </button>
 
-                    {settingsOpen && (
-                        <div className="absolute right-0 top-full mt-1 z-50 w-52 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 shadow-lg py-1">
-                            <p className="px-3 pt-2 pb-1 text-xs font-semibold uppercase tracking-wide text-gray-400 dark:text-gray-500">
-                                {t('tasks.kanban.columns', 'Columns')}
-                            </p>
-                            {ALL_COLS.map((col) => {
-                                const cfg = COL_CONFIG[col];
-                                const checked = visibleCols.includes(col);
-                                return (
-                                    <label
-                                        key={col}
-                                        className="flex items-center gap-2.5 px-3 py-1.5 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 select-none"
-                                    >
-                                        <input
-                                            type="checkbox"
-                                            checked={checked}
-                                            onChange={() => toggleCol(col)}
-                                            className="w-3.5 h-3.5 rounded accent-gray-600"
-                                        />
-                                        <span className={`text-sm font-medium ${cfg.headerColor}`}>
-                                            {t(cfg.labelKey, cfg.labelDefault)}
-                                        </span>
-                                    </label>
-                                );
-                            })}
-                        </div>
-                    )}
+                        {settingsOpen && (
+                            <div className="absolute right-0 top-full mt-1 z-50 w-52 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 shadow-lg py-1">
+                                <p className="px-3 pt-2 pb-1 text-xs font-semibold uppercase tracking-wide text-gray-400 dark:text-gray-500">
+                                    {t('tasks.kanban.columns', 'Columns')}
+                                </p>
+                                {ALL_COLS.map((col) => {
+                                    const cfg = COL_CONFIG[col];
+                                    const checked = visibleCols.includes(col);
+                                    return (
+                                        <label
+                                            key={col}
+                                            className="flex items-center gap-2.5 px-3 py-1.5 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 select-none"
+                                        >
+                                            <input
+                                                type="checkbox"
+                                                checked={checked}
+                                                onChange={() => toggleCol(col)}
+                                                className="w-3.5 h-3.5 rounded accent-gray-600"
+                                            />
+                                            <span className={`text-sm font-medium ${cfg.headerColor}`}>
+                                                {t(cfg.labelKey, cfg.labelDefault)}
+                                            </span>
+                                        </label>
+                                    );
+                                })}
+                            </div>
+                        )}
+                    </div>
                 </div>
             </div>
 

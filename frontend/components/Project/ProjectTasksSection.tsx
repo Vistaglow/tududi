@@ -42,7 +42,7 @@ const ProjectTasksSection: React.FC<ProjectTasksSectionProps> = ({
                     className="flex w-full items-center gap-2 rounded-lg border border-dashed border-gray-300 dark:border-gray-700 px-4 py-2.5 text-sm font-medium text-gray-600 dark:text-gray-300 hover:border-blue-400 hover:text-blue-600 hover:bg-blue-50/50 dark:hover:border-blue-500 dark:hover:text-blue-400 dark:hover:bg-blue-900/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 transition-colors"
                 >
                     <PlusIcon className="h-4 w-4" aria-hidden="true" />
-                    {t('project.newTask', 'New task')}
+                    {t('tasks.newTask', 'New task')}
                 </button>
             )}
             <div className="transition-all duration-300 ease-in-out overflow-visible">

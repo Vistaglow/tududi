@@ -150,6 +150,7 @@
     "hideCompleted": "Hide Completed Tasks"
   },
   "tasks": {
+    "newTask": "New task",
     "title": "Tasks",
     "reorderError": "Failed to save task order",
     "today": "Today",
@@ -1115,7 +1116,6 @@
     "name": "Project Name",
     "projectImage": "Project image",
     "editProject": "Edit project",
-    "newTask": "New task",
     "editBanner": "Edit project banner",
     "currentBanner": "Current banner",
     "choosePreset": "Choose a preset banner:",
