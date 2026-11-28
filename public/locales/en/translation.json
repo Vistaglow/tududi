@@ -1115,6 +1115,7 @@
     "name": "Project Name",
     "projectImage": "Project image",
     "editProject": "Edit project",
+    "newTask": "New task",
     "editBanner": "Edit project banner",
     "currentBanner": "Current banner",
     "choosePreset": "Choose a preset banner:",

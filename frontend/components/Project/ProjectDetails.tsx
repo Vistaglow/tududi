@@ -944,6 +944,9 @@ const ProjectDetails: React.FC = () => {
                                             }
                                             taskSearchQuery={taskSearchQuery}
                                             onTaskReorder={handleTaskReorder}
+                                            onNewTask={() =>
+                                                openCaptureForProject('task')
+                                            }
                                             t={t}
                                         />
                                     </div>
